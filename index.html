@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CheckoutGuard &bull; SDET Platform</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="theme-checkoutguard">
+
+  <!-- Top Global Header / Navigation -->
+  <header class="app-navbar" role="banner">
+    <div class="nav-inner">
+      <div class="brand-group">
+        <div class="brand-badge-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+        </div>
+        <div>
+          <div class="brand-title-wrap">
+            <h1 class="brand-title">CheckoutGuard</h1>
+            <span class="version-chip">SDET Platform</span>
+          </div>
+          <p class="brand-tagline">Checkout you can trust. Quality you can verify.</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs: Three Structured Sections -->
+      <nav class="nav-tabs" role="tablist" aria-label="Platform Sections">
+        <button type="button" class="tab-btn active" id="tab-checkout" role="tab" aria-selected="true" aria-controls="view-checkout">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span>Checkout</span>
+        </button>
+
+        <button type="button" class="tab-btn" id="tab-intelligence" role="tab" aria-selected="false" aria-controls="view-intelligence">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span>Intelligence</span>
+          <span class="tab-live-indicator" id="events-count-badge">0 events</span>
+        </button>
+
+        <button type="button" class="tab-btn" id="tab-qa" role="tab" aria-selected="false" aria-controls="view-qa">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          <span>QA Studio</span>
+          <!-- Only shows pass count after tests are run -->
+          <span class="tab-pass-badge pill-neutral" id="nav-qa-badge">Ready (5 Tests)</span>
+        </button>
+      </nav>
+
+      <!-- Quick Global Telemetry & Actions -->
+      <div class="nav-right">
+        <div class="idempotency-badge" id="nav-shield-badge">
+          <span class="shield-dot" id="nav-shield-dot"></span>
+          <span id="nav-shield-label">Checkout Protection Active</span>
+        </div>
+        <button type="button" class="btn btn-outline-sm" id="btn-global-clean-state" title="Reset whole app to clean initial state">
+          ↺ Clean State
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Global Toast Notifications -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Content Container -->
+  <main class="content-viewport" id="main-content">
+
+    <!-- ================================================================= -->
+    <!-- SECTION 1: CUSTOMER CHECKOUT                                      -->
+    <!-- ================================================================= -->
+    <section id="view-checkout" class="view-panel active" role="tabpanel" aria-labelledby="tab-checkout">
+      <div class="checkout-container">
+        
+        <!-- Validation Alert Banner -->
+        <div id="validation-banner" class="alert-banner alert-hidden" role="alert" aria-live="assertive">
+          <div class="alert-icon-box" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <div class="alert-text-body">
+            <strong id="alert-title">Checkout Incomplete:</strong>
+            <span id="alert-message">Please correct the highlighted issues to place your order.</span>
+          </div>
+          <button type="button" class="alert-close-btn" id="alert-close-btn" aria-label="Dismiss alert">&times;</button>
+        </div>
+
+        <!-- The Main 2-Column Checkout Layout -->
+        <div class="checkout-grid" id="checkout-view">
+
+          <!-- Left Column: Products & Shopping Bag -->
+          <div class="checkout-col-left">
+
+            <!-- Synthetic Fixed Catalog -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">1. Available Items</h2>
+                  <p class="card-subtitle">Two synthetic products with fixed prices</p>
+                </div>
+                <span class="badge-neutral">Fixed Pricing</span>
+              </div>
+
+              <div class="products-showcase">
+                
+                <!-- Product 1: Studio Headphones -->
+                <div class="product-card" data-product-id="prod-headphones">
+                  <div class="product-visual-box visual-headphones" aria-hidden="true">
+                    <div class="product-badge-overlay">Synthetic Item A</div>
+                    <div class="product-svg-illustration">
+                      <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+                    </div>
+                  </div>
+                  <div class="product-body">
+                    <div class="product-title-row">
+                      <h3 class="product-name" id="p1-title">Wireless Studio Headphones</h3>
+                      <span class="product-price-tag" id="p1-price">$99.00</span>
+                    </div>
+                    <p class="product-description">Studio active noise-cancelling with low-latency lossless audio.</p>
+                    <button type="button" class="btn btn-secondary-sm btn-block add-to-cart-btn" data-product-id="prod-headphones" aria-label="Add Wireless Studio Headphones to cart">
+                      + Add to Cart
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Product 2: Mechanical Keyboard -->
+                <div class="product-card" data-product-id="prod-keyboard">
+                  <div class="product-visual-box visual-keyboard" aria-hidden="true">
+                    <div class="product-badge-overlay">Synthetic Item B</div>
+                    <div class="product-svg-illustration">
+                      <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="6" y1="8" x2="6" y2="8"/><line x1="10" y1="8" x2="10" y2="8"/><line x1="14" y1="8" x2="14" y2="8"/><line x1="18" y1="8" x2="18" y2="8"/><line x1="6" y1="12" x2="6" y2="12"/><line x1="10" y1="12" x2="10" y2="12"/><line x1="14" y1="12" x2="14" y2="12"/><line x1="18" y1="12" x2="18" y2="12"/><line x1="8" y1="16" x2="16" y2="16"/></svg>
+                    </div>
+                  </div>
+                  <div class="product-body">
+                    <div class="product-title-row">
+                      <h3 class="product-name" id="p2-title">Mechanical Pro Keyboard</h3>
+                      <span class="product-price-tag" id="p2-price">$149.00</span>
+                    </div>
+                    <p class="product-description">Hot-swappable tactile mechanical switches with CNC aluminum top.</p>
+                    <button type="button" class="btn btn-secondary-sm btn-block add-to-cart-btn" data-product-id="prod-keyboard" aria-label="Add Mechanical Pro Keyboard to cart">
+                      + Add to Cart
+                    </button>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Shopping Cart Table -->
+            <div class="card mt-4">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">2. Shopping Cart</h2>
+                  <p class="card-subtitle" id="cart-item-count-label">2 items in cart</p>
+                </div>
+                <button type="button" class="btn-ghost-danger" id="clear-cart-btn" title="Empty cart to test empty cart protection" aria-label="Empty shopping cart">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  Empty Cart
+                </button>
+              </div>
+
+              <!-- Cart Items List Container -->
+              <div class="cart-items-table" id="cart-items-container">
+                <!-- Dynamically populated via app.js -->
+              </div>
+
+              <!-- Empty Cart State -->
+              <div class="empty-cart-state d-none" id="cart-empty-state" role="status">
+                <div class="empty-icon-wrap" aria-hidden="true">
+                  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                </div>
+                <h3>Your cart is empty</h3>
+                <p>Add at least one product above to enable order placement.</p>
+                <button type="button" class="btn btn-secondary-sm mt-3" id="quick-add-headphones-btn">
+                  + Add Headphones ($99.00)
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Right Column: Customer Details, Summary, Place Order -->
+          <div class="checkout-col-right">
+
+            <form id="checkout-form" novalidate>
+              
+              <!-- Customer Information -->
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">3. Customer Information</h2>
+                    <p class="card-subtitle">Required field validation with data preservation</p>
+                  </div>
+                  <span class="badge-required">* Required Field</span>
+                </div>
+
+                <div class="form-content">
+                  
+                  <!-- Full Name (Required) -->
+                  <div class="form-group" id="group-customer-name">
+                    <div class="input-label-row">
+                      <label for="customer-name" class="input-label">
+                        Full Name <span class="required-star">*</span>
+                      </label>
+                      <span class="live-field-indicator" id="name-validation-chip">Pending</span>
+                    </div>
+                    <div class="input-relative">
+                      <span class="field-icon" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                      </span>
+                      <input 
+                        type="text" 
+                        id="customer-name" 
+                        name="customerName" 
+                        class="form-control" 
+                        placeholder="e.g. Alex Morgan" 
+                        autocomplete="name" 
+                        aria-required="true"
+                        aria-describedby="customer-name-error"
+                      />
+                    </div>
+                    <div id="customer-name-error" class="field-error-message" role="alert">
+                      Please enter your full name before placing your order.
+                    </div>
+                  </div>
+
+                  <!-- Email Address (Optional, used to verify preservation) -->
+                  <div class="form-group" id="group-customer-email">
+                    <div class="input-label-row">
+                      <label for="customer-email" class="input-label">
+                        Email Address <span class="text-muted text-xs">(Optional)</span>
+                      </label>
+                      <span class="text-muted text-xs">Preserved on validation</span>
+                    </div>
+                    <div class="input-relative">
+                      <span class="field-icon" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                      </span>
+                      <input 
+                        type="email" 
+                        id="customer-email" 
+                        name="customerEmail" 
+                        class="form-control" 
+                        placeholder="e.g. alex.morgan@example.com" 
+                        autocomplete="email" 
+                      />
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- Order Summary & Idempotent Placement Card -->
+              <div class="card mt-4">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">4. Order Summary</h2>
+                    <p class="card-subtitle">Real-time calculations &amp; duplicate protection</p>
+                  </div>
+                </div>
+
+                <div class="summary-body">
+                  <div class="summary-line">
+                    <span class="text-muted">Subtotal</span>
+                    <span class="font-mono font-semibold" id="summary-subtotal">$248.00</span>
+                  </div>
+                  <div class="summary-line">
+                    <span class="text-muted">Express Delivery</span>
+                    <span class="badge-success">FREE</span>
+                  </div>
+                  <div class="summary-line">
+                    <span class="text-muted">Estimated Tax (0.00%)</span>
+                    <span class="font-mono font-semibold" id="summary-tax">$0.00</span>
+                  </div>
+
+                  <div class="summary-divider"></div>
+
+                  <div class="summary-line grand-total-line">
+                    <div>
+                      <span class="grand-total-label">Grand Total</span>
+                      <span class="grand-total-meta">Instant arithmetic update</span>
+                    </div>
+                    <span class="grand-total-value" id="summary-grand-total">$248.00</span>
+                  </div>
+
+                  <!-- Checkout Readiness Pre-flight Status -->
+                  <div class="preflight-status-card" id="preflight-card">
+                    <div class="preflight-title">Pre-Flight Checkout Checklist</div>
+                    <div class="preflight-row">
+                      <span class="preflight-dot" id="preflight-dot-cart">✓</span>
+                      <span id="preflight-text-cart">Cart has items</span>
+                    </div>
+                    <div class="preflight-row">
+                      <span class="preflight-dot" id="preflight-dot-name">○</span>
+                      <span id="preflight-text-name">Customer identification provided</span>
+                    </div>
+                    <div class="preflight-row">
+                      <span class="preflight-dot preflight-active">🛡️</span>
+                      <span>Duplicate Order Prevention active</span>
+                    </div>
+                  </div>
+
+                  <!-- Place Order Action -->
+                  <div class="checkout-action-wrap">
+                    <button type="submit" id="place-order-btn" class="btn btn-primary btn-block btn-place-order" aria-label="Place Order with Duplicate Order Prevention">
+                      <span class="btn-spinner d-none" id="order-spinner" aria-hidden="true"></span>
+                      <span id="place-order-text">Place Order</span>
+                    </button>
+
+                    <!-- Double-Click Guard Pill -->
+                    <div id="double-click-notice" class="anti-duplicate-pill d-none" role="status" aria-live="polite">
+                      <span class="lock-icon" aria-hidden="true">🔒</span>
+                      <span>Order in-flight. Repeated clicks are safely ignored.</span>
+                    </div>
+
+                    <div class="security-guarantee-note">
+                      <span>🛡️ Duplicate Order Prevention</span>
+                      <span>&bull;</span>
+                      <span>Single Order Confirmation</span>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+            </form>
+
+          </div>
+
+        </div>
+
+        <!-- ============================================================= -->
+        <!-- SUCCESS STATE: ORDER CONFIRMATION VIEW                       -->
+        <!-- ============================================================= -->
+        <div class="confirmation-view d-none" id="confirmation-view" aria-labelledby="conf-heading" role="region">
+          <div class="confirmation-card">
+            
+            <div class="conf-banner">
+              <div class="conf-check-circle" aria-hidden="true">
+                <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <h2 id="conf-heading" class="conf-title">Order Confirmed!</h2>
+              <p class="conf-subtitle">Thank you for your order. Your purchase has been recorded with a single clear confirmation.</p>
+            </div>
+
+            <!-- Invoice Meta Grid -->
+            <div class="conf-meta-grid">
+              <div class="meta-block">
+                <span class="meta-label">Order Reference</span>
+                <div class="ref-copy-box">
+                  <span class="ref-value" id="conf-order-reference">ORD-XXXXX-XXXX</span>
+                  <button type="button" class="btn-copy-chip" id="btn-copy-ref" title="Copy reference to clipboard" aria-label="Copy order reference to clipboard">
+                    📋 Copy
+                  </button>
+                </div>
+              </div>
+              <div class="meta-block">
+                <span class="meta-label">Customer Name</span>
+                <span class="meta-value" id="conf-customer-name">Customer Name</span>
+              </div>
+              <div class="meta-block">
+                <span class="meta-label">Timestamp</span>
+                <span class="meta-value text-sm" id="conf-order-timestamp">--</span>
+              </div>
+              <div class="meta-block">
+                <span class="meta-label">Order Status</span>
+                <span class="badge-success">Order Confirmed &bull; Single Submission</span>
+              </div>
+            </div>
+
+            <!-- Order Breakdown -->
+            <div class="conf-body">
+              <h3 class="conf-section-title">Purchased Items Breakdown</h3>
+              <div class="conf-items-list" id="conf-items-list">
+                <!-- Dynamically rendered -->
+              </div>
+
+              <div class="conf-grand-total">
+                <span>Total Amount Paid</span>
+                <span class="conf-total-val" id="conf-total-paid">$0.00</span>
+              </div>
+
+              <!-- Shipment Tracker -->
+              <div class="shipment-progress-bar" aria-label="Order lifecycle">
+                <div class="prog-step step-done">
+                  <span class="dot"></span>
+                  <span class="lbl">Order Received</span>
+                </div>
+                <div class="prog-step step-current">
+                  <span class="dot"></span>
+                  <span class="lbl">Single Submission Verified</span>
+                </div>
+                <div class="prog-step">
+                  <span class="dot"></span>
+                  <span class="lbl">Preparing Dispatch</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Confirmation Actions -->
+            <div class="conf-actions">
+              <button type="button" class="btn btn-primary" id="start-new-order-btn">
+                ← Start Another Clean Order
+              </button>
+              <button type="button" class="btn btn-outline" id="print-receipt-btn" onclick="window.print()">
+                🖨️ Print Receipt
+              </button>
+              <button type="button" class="btn btn-outline" id="btn-download-receipt-json">
+                📥 Download JSON Receipt
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- SECTION 2: CHECKOUT INTELLIGENCE                                  -->
+    <!-- ================================================================= -->
+    <section id="view-intelligence" class="view-panel" role="tabpanel" aria-labelledby="tab-intelligence">
+      <div class="intelligence-container">
+        
+        <!-- Header -->
+        <div class="intel-header">
+          <div>
+            <h2 class="intel-title">Checkout Intelligence &amp; Live Audit Stream</h2>
+            <p class="intel-subtitle">Real-time observability into calculations, input validation, state transitions, and duplicate prevention.</p>
+          </div>
+          <button type="button" class="btn btn-outline-sm" id="btn-clear-events">
+            Clear Events Log
+          </button>
+        </div>
+
+        <!-- Metric Gauges (Risk Intelligence Dashboard) -->
+        <div class="intel-metrics-grid">
+          
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-label">Price Integrity Checker</span>
+              <span class="status-indicator-dot dot-green"></span>
+            </div>
+            <div class="metric-number text-success" id="intel-math-status">100% Exact</div>
+            <p class="metric-caption">Formula: &Sigma;(qty &times; unit_price) = Total</p>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-label">Validation Engine</span>
+              <span class="status-indicator-dot dot-blue"></span>
+            </div>
+            <div class="metric-number" id="intel-validation-status">Armed</div>
+            <p class="metric-caption">Guards required name &amp; empty cart</p>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-label">Duplicate Submission Monitor</span>
+              <span class="status-indicator-dot dot-purple"></span>
+            </div>
+            <div class="metric-number text-accent" id="intel-idempotency-state">IDLE</div>
+            <p class="metric-caption">Submission state &amp; lock status</p>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-label">Blocked Duplicate Clicks</span>
+              <span class="status-indicator-dot dot-amber"></span>
+            </div>
+            <div class="metric-number text-warning" id="intel-blocked-count">0</div>
+            <p class="metric-caption">Total click attempts blocked</p>
+          </div>
+
+        </div>
+
+        <!-- Price Integrity Expected vs Actual Diff Card -->
+        <div class="card mt-4">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Live Price Integrity Verification (Expected vs Actual)</h3>
+              <p class="card-subtitle">Continuous automated assertion against arithmetic drift across line items and order totals</p>
+            </div>
+            <span class="badge-success" id="price-integrity-badge">✓ Calculations In Sync</span>
+          </div>
+
+          <div class="price-integrity-table-wrap">
+            <table class="event-table" id="table-price-integrity">
+              <thead>
+                <tr>
+                  <th scope="col">Catalog Item</th>
+                  <th scope="col">Unit Price</th>
+                  <th scope="col">Quantity</th>
+                  <th scope="col">Expected Total</th>
+                  <th scope="col">Actual Rendered Total</th>
+                  <th scope="col">Integrity Status</th>
+                </tr>
+              </thead>
+              <tbody id="price-integrity-tbody">
+                <!-- Dynamically rendered by app.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Live Checkout Event Audit Timeline Table -->
+        <div class="card mt-4">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Live Checkout Event Timeline</h3>
+              <p class="card-subtitle">Comprehensive event trail of user actions, validation triggers, and duplicate rejections</p>
+            </div>
+            <span class="badge-neutral font-mono" id="intel-event-count">0 recorded</span>
+          </div>
+
+          <div class="event-timeline-table-wrap">
+            <table class="event-table">
+              <thead>
+                <tr>
+                  <th scope="col">Timestamp</th>
+                  <th scope="col">Event Type</th>
+                  <th scope="col">Target Element / Action</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Payload / Details</th>
+                </tr>
+              </thead>
+              <tbody id="intel-events-tbody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- SECTION 3: QA TESTING STUDIO                                      -->
+    <!-- ================================================================= -->
+    <section id="view-qa" class="view-panel" role="tabpanel" aria-labelledby="tab-qa">
+      <div class="qa-container">
+        
+        <div class="qa-header">
+          <div>
+            <h2 class="qa-title">QA Testing Studio &amp; Edge Case Simulator</h2>
+            <p class="qa-subtitle">Execute automated checks, inspect individual test cases, and simulate edge cases in an isolated test sandbox.</p>
+          </div>
+          <div class="qa-header-actions">
+            <button type="button" class="btn btn-primary" id="btn-run-qa-suite">
+              ▶ Run Automated Test Suite (5 Checks)
+            </button>
+            <button type="button" class="btn btn-outline" id="btn-download-qa-report">
+              📥 Export Test Report (JSON)
+            </button>
+          </div>
+        </div>
+
+        <!-- FEATURE: Edge Case Simulation Mode -->
+        <div class="simulation-banner card mt-3">
+          <div class="sim-header">
+            <div class="sim-title-group">
+              <span class="sim-icon">🧪</span>
+              <div>
+                <h3 class="card-title">Edge Case Simulation Mode</h3>
+                <p class="card-subtitle">Simulate real-world checkout failures and test application resilience without fake errors in production</p>
+              </div>
+            </div>
+            <span class="badge-required">Testing Sandbox</span>
+          </div>
+
+          <div class="sim-buttons-grid">
+            <button type="button" class="btn btn-sim" id="btn-sim-empty-cart">
+              <strong>Simulate: Empty Cart</strong>
+              <span>Clears cart &amp; attempts checkout</span>
+            </button>
+            <button type="button" class="btn btn-sim" id="btn-sim-missing-name">
+              <strong>Simulate: Missing Name</strong>
+              <span>Leaves name blank with items loaded</span>
+            </button>
+            <button type="button" class="btn btn-sim" id="btn-sim-double-click">
+              <strong>Simulate: Rapid Double-Click</strong>
+              <span>Dispatches 2 clicks in 10ms</span>
+            </button>
+            <button type="button" class="btn btn-sim" id="btn-sim-qty-shift">
+              <strong>Simulate: Quantity Shift</strong>
+              <span>Updates quantities to test price recalculation</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- QA Automated Checks Checklist & Results -->
+        <div class="card mt-4">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Automated Checks Verification Matrix</h3>
+              <p class="card-subtitle">Includes the 3 mandatory checks + 2 edge case checks (Playwright verified)</p>
+            </div>
+            <div class="suite-status-pills">
+              <span class="pill-neutral" id="qa-suite-status-pill">Status: Ready to Execute</span>
+            </div>
+          </div>
+
+          <div class="qa-checks-list">
+            
+            <!-- Check 1 (Mandatory) -->
+            <div class="qa-check-item" id="qa-item-1">
+              <div class="qa-status-icon" id="qa-icon-1">⚪</div>
+              <div class="qa-details">
+                <div class="qa-title-row">
+                  <span class="qa-id-tag">MANDATORY 1</span>
+                  <span class="qa-check-name">Successful Checkout Produces a Confirmation</span>
+                  <span class="qa-time-tag" id="qa-time-1">--</span>
+                </div>
+                <p class="qa-desc">Starts from clean state. Fills required name, places order, asserts confirmation view, unique reference, and exact total paid.</p>
+              </div>
+              <button type="button" class="btn btn-xs btn-outline btn-run-single-check" data-check-id="1">Run Check</button>
+            </div>
+
+            <!-- Check 2 (Mandatory) -->
+            <div class="qa-check-item" id="qa-item-2">
+              <div class="qa-status-icon" id="qa-icon-2">⚪</div>
+              <div class="qa-details">
+                <div class="qa-title-row">
+                  <span class="qa-id-tag">MANDATORY 2</span>
+                  <span class="qa-check-name">Missing Required Field Blocks Checkout</span>
+                  <span class="qa-time-tag" id="qa-time-2">--</span>
+                </div>
+                <p class="qa-desc">Leaves name blank with cart loaded. Asserts checkout is blocked, inline error shown, aria-invalid active, and other inputs preserved.</p>
+              </div>
+              <button type="button" class="btn btn-xs btn-outline btn-run-single-check" data-check-id="2">Run Check</button>
+            </div>
+
+            <!-- Check 3 (Mandatory) -->
+            <div class="qa-check-item" id="qa-item-3">
+              <div class="qa-status-icon" id="qa-icon-3">⚪</div>
+              <div class="qa-details">
+                <div class="qa-title-row">
+                  <span class="qa-id-tag">MANDATORY 3</span>
+                  <span class="qa-check-name">Quantity Change Updates Exact Total</span>
+                  <span class="qa-time-tag" id="qa-time-3">--</span>
+                </div>
+                <p class="qa-desc">Increments Headphones from 1 to 3 ($297.00), removes Keyboard. Asserts exact line total and order grand total update without drift.</p>
+              </div>
+              <button type="button" class="btn btn-xs btn-outline btn-run-single-check" data-check-id="3">Run Check</button>
+            </div>
+
+            <!-- Check 4 (Bonus SDET) -->
+            <div class="qa-check-item" id="qa-item-4">
+              <div class="qa-status-icon" id="qa-icon-4">⚪</div>
+              <div class="qa-details">
+                <div class="qa-title-row">
+                  <span class="qa-id-tag">CHECK 4</span>
+                  <span class="qa-check-name">Empty Cart Checkout Block Guard</span>
+                  <span class="qa-time-tag" id="qa-time-4">--</span>
+                </div>
+                <p class="qa-desc">Clears all items, enters customer name, triggers checkout. Asserts checkout blocked, empty cart alert shown, and name preserved.</p>
+              </div>
+              <button type="button" class="btn btn-xs btn-outline btn-run-single-check" data-check-id="4">Run Check</button>
+            </div>
+
+            <!-- Check 5 (Bonus SDET) -->
+            <div class="qa-check-item" id="qa-item-5">
+              <div class="qa-status-icon" id="qa-icon-5">⚪</div>
+              <div class="qa-details">
+                <div class="qa-title-row">
+                  <span class="qa-id-tag">CHECK 5</span>
+                  <span class="qa-check-name">Rapid Double-Click Duplicate Prevention</span>
+                  <span class="qa-time-tag" id="qa-time-5">--</span>
+                </div>
+                <p class="qa-desc">Fires two rapid clicks within 10ms. Asserts button locks synchronously on click 1 and only 1 confirmation is produced.</p>
+              </div>
+              <button type="button" class="btn btn-xs btn-outline btn-run-single-check" data-check-id="5">Run Check</button>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Terminal Execution Log -->
+        <div class="qa-terminal-card card mt-4">
+          <div class="terminal-top">
+            <span class="terminal-dot red"></span>
+            <span class="terminal-dot yellow"></span>
+            <span class="terminal-dot green"></span>
+            <span class="terminal-title">Playwright Test Console Stream</span>
+          </div>
+          <div class="terminal-output" id="qa-terminal-stream" role="log" aria-live="polite">
+            <div class="term-line term-info">[SYSTEM] CheckoutGuard QA Studio loaded. Click 'Run Automated Test Suite' to execute live verification.</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Clean Footer -->
+  <footer class="app-footer" role="contentinfo">
+    <div class="footer-container">
+      <p>&copy; 2026 CheckoutGuard &bull; Built for Fynd Hiring Hackathon (SDET Intern Track) &bull; Verified Quality Engineering</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "name": "smartcart-mini-checkout-test-suite",
+  "version": "1.0.0",
+  "description": "Fynd Hiring Hackathon (SDET Intern) - Mini Checkout and Browser Test Suite",
+  "main": "app.js",
+  "scripts": {
+    "test": "npx playwright test",
+    "test:headed": "npx playwright test --headed",
+    "test:ui": "npx playwright test --ui",
+    "report": "npx playwright show-report"
+  },
+  "keywords": [
+    "sdet",
+    "checkout",
+    "playwright",
+    "browser-testing",
+    "quality-assurance",
+    "e2e-testing"
+  ],
+  "author": "Dhanushya R",
+  "license": "ISC",
+  "devDependencies": {
+    "@playwright/test": "^1.40.0"
+  }
+}
